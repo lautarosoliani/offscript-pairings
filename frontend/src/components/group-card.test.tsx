@@ -1,6 +1,7 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { RunGroup, RunMember } from '@/api/types'
+import { renderWithClient as render } from '@/test/utils'
 import { GroupCard } from './group-card'
 
 const regionNames = new Map([

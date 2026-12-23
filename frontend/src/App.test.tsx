@@ -54,4 +54,22 @@ describe('App', () => {
     expect(window.location.search).toBe('?month=2027-03')
     expect(fetch).toHaveBeenCalledWith('/api/pairings/2027-03', expect.anything())
   })
+
+  it('switches to the members tab, hiding the month picker there', async () => {
+    mockApi({
+      '/api/regions': jsonResponse({ regions: regionsFixture }),
+      '/api/pairings/2027-04': jsonResponse(makeRun()),
+      '/api/members': jsonResponse({ members: [] }),
+    })
+    renderWithClient(<App />)
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('tab', { name: 'Members' }))
+    expect(await screen.findByText('Showing 0 of 0 members')).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Month' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('tab', { name: 'Foursomes' }))
+    expect(screen.getByRole('group', { name: 'Month' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Group 1' })).toBeInTheDocument()
+  })
 })

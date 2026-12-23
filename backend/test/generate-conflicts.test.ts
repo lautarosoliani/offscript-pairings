@@ -39,6 +39,13 @@ describe("someone with nobody nearby", () => {
     expect(result.warnings).toEqual([expect.objectContaining({ code: "outside_region", memberId: loner.id })]);
   });
 
+  it("names regions by their name, not their id, in warning messages", () => {
+    const regions = makeRegions({ a: [], z: [] }).map((r) => ({ ...r, name: r.id === "a" ? "Alpha" : "Zulu" }));
+    const loner = makeMember("z", { name: "Zed" });
+    const result = run([...men("a", 3), loner], regions);
+    expect(result.warnings[0]?.message).toBe("Zed (Zulu) was placed in Group 1, in the Alpha area, outside their own");
+  });
+
   it("makes a group of 5 when the only group is full, warning about size and region", () => {
     const loner = makeMember("z");
     const result = run([...men("a", 4), loner], makeRegions({ a: [], z: [] }));

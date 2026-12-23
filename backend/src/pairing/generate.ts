@@ -51,7 +51,8 @@ export function generatePairings(members: Member[], regions: Region[]): PairingR
     ...groupPool(generalPool, graph, false),
   ];
 
-  warnings.push(...relaxationWarnings(drafts, graph));
+  const regionNames = new Map(regions.map((r) => [r.id, r.name]));
+  warnings.push(...relaxationWarnings(drafts, graph, (id) => regionNames.get(id) ?? id));
   const groups: PairingGroup[] = drafts.map((d) => ({
     anchorRegion: d.anchor,
     womenOnly: d.womenOnly,
@@ -177,7 +178,11 @@ function attachLoner(loner: Member, groups: DraftGroup[], graph: RegionGraph, wo
 }
 
 /** Reports every way the final groups differ from the rules. */
-function relaxationWarnings(groups: DraftGroup[], graph: RegionGraph): PairingWarning[] {
+function relaxationWarnings(
+  groups: DraftGroup[],
+  graph: RegionGraph,
+  regionName: (id: string) => string,
+): PairingWarning[] {
   const warnings: PairingWarning[] = [];
   groups.forEach((g, groupIndex) => {
     const label = `Group ${groupIndex + 1}`;
@@ -201,7 +206,7 @@ function relaxationWarnings(groups: DraftGroup[], graph: RegionGraph): PairingWa
           code: "outside_region",
           groupIndex,
           memberId: m.id,
-          message: `${m.name} (${m.region}) was placed in ${label}, anchored on ${g.anchor}, outside their area`,
+          message: `${m.name} (${regionName(m.region)}) was placed in ${label}, in the ${regionName(g.anchor)} area, outside their own`,
         });
       }
     }

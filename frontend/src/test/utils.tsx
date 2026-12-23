@@ -3,6 +3,7 @@ import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { vi } from 'vitest'
 import type { PairingRun } from '@/api/types'
+import { TooltipProvider } from '@/components/ui/tooltip'
 
 /** A fresh client per test, with retries off so failures show up immediately. */
 export function createTestQueryClient(): QueryClient {
@@ -11,7 +12,11 @@ export function createTestQueryClient(): QueryClient {
 
 export function wrapperFor(client: QueryClient) {
   return function Wrapper({ children }: { children: ReactNode }) {
-    return <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    return (
+      <QueryClientProvider client={client}>
+        <TooltipProvider>{children}</TooltipProvider>
+      </QueryClientProvider>
+    )
   }
 }
 
@@ -71,7 +76,7 @@ export function mockApi(routes: Record<string, Route>) {
 }
 
 export function renderWithClient(ui: ReactNode, client = createTestQueryClient()) {
-  return { client, ...render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>) }
+  return { client, ...render(ui, { wrapper: wrapperFor(client) }) }
 }
 
 export const regionsFixture = [

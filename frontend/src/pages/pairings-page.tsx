@@ -4,6 +4,7 @@ import { usePairings, useRegions } from '@/api/hooks'
 import type { PairingRun } from '@/api/types'
 import { GenerateButton } from '@/components/generate-button'
 import { GroupCard } from '@/components/group-card'
+import { WarningsBanner } from '@/components/warnings-banner'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -58,9 +59,10 @@ function GroupGrid({ month, run, regionNames }: { month: string; run: PairingRun
         </p>
         <GenerateButton month={month} hasRun />
       </div>
+      <WarningsBanner warnings={run.warnings} groups={run.groups} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {run.groups.map((g) => (
-          <GroupCard key={g.position} group={g} regionNames={regionNames} />
+          <GroupCard key={g.position} group={g} regionNames={regionNames} warnings={run.warnings} />
         ))}
       </div>
     </section>
