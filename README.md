@@ -42,6 +42,9 @@ With the April data every rule is met, with no warnings. More detail is in [docs
 
 ## What the AI got wrong
 
+The full AI chat history is in [docs/ai-chat-history.txt](docs/ai-chat-history.txt).
+
+
 - **Wrote three wrong tests** for edge cases. The algorithm was right; the tests weren't.
 - **A scripted edit broke a test file.** The typecheck caught it.
 - **Dismissed a focus ring on the tabs** as a screenshot timing glitch. It was a real bug, and I spotted it in a later screenshot.
