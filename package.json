@@ -2,7 +2,8 @@
   "name": "offscript",
   "private": true,
   "workspaces": [
-    "backend"
+    "backend",
+    "frontend"
   ],
   "scripts": {
     "db:up": "docker compose up -d --wait",
@@ -10,6 +11,7 @@
     "migrate": "npm run migrate -w backend",
     "seed": "npm run seed -w backend",
     "dev:backend": "npm run dev -w backend",
-    "test": "npm test --workspaces --if-present"
+    "test": "npm test --workspaces --if-present",
+    "dev:frontend": "npm run dev -w frontend"
   }
 }

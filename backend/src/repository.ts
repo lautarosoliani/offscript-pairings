@@ -1,45 +1,9 @@
 import type pg from "pg";
+import type { PairingRun, RunGroup, RunSummary } from "./api-types.js";
 import type { GroupPreference, Member, Region } from "./domain/types.js";
 import type { PairingResult, PairingWarningCode } from "./pairing/types.js";
 
-export interface RunMember {
-  id: string;
-  name: string;
-  region: string;
-  handicap: number | null;
-  gender: string;
-  groupPreference: GroupPreference;
-}
-
-export interface RunGroup {
-  position: number;
-  anchorRegion: { id: string; name: string };
-  womenOnly: boolean;
-  members: RunMember[];
-}
-
-export interface RunWarning {
-  code: PairingWarningCode;
-  message: string;
-  groupPosition: number | null;
-  memberId: string | null;
-}
-
-export interface PairingRun {
-  id: string;
-  month: string;
-  createdAt: string;
-  groups: RunGroup[];
-  warnings: RunWarning[];
-}
-
-export interface RunSummary {
-  id: string;
-  month: string;
-  createdAt: string;
-  deletedAt: string | null;
-  groupCount: number;
-}
+export type { PairingRun, RunGroup, RunSummary };
 
 export interface Repository {
   listRegions(): Promise<Region[]>;

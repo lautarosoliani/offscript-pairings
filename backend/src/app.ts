@@ -1,11 +1,12 @@
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
+import type { ApiErrorBody, ApiErrorCode } from "./api-types.js";
 import { generatePairings } from "./pairing/generate.js";
 import type { Repository } from "./repository.js";
 
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 export class HttpError extends Error {
-  constructor(readonly status: number, readonly code: string, message: string) {
+  constructor(readonly status: number, readonly code: ApiErrorCode, message: string) {
     super(message);
   }
 }
@@ -60,11 +61,11 @@ export function createApp({ repo }: AppDeps): Express {
   // Express 5 forwards errors thrown in async handlers here.
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (err instanceof HttpError) {
-      res.status(err.status).json({ error: { code: err.code, message: err.message } });
+      res.status(err.status).json({ error: { code: err.code, message: err.message } } satisfies ApiErrorBody);
       return;
     }
     console.error(err);
-    res.status(500).json({ error: { code: "internal", message: "Something went wrong" } });
+    res.status(500).json({ error: { code: "internal", message: "Something went wrong" } } satisfies ApiErrorBody);
   });
 
   return app;
