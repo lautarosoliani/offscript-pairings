@@ -1,0 +1,9 @@
+{
+  "regions": [
+    { "id": "boston", "name": "Boston", "neighbors": ["north_shore", "south_shore", "metro_west"] },
+    { "id": "north_shore", "name": "North Shore", "neighbors": ["boston"] },
+    { "id": "south_shore", "name": "South Shore", "neighbors": ["boston"] },
+    { "id": "metro_west", "name": "Metro West", "neighbors": ["boston", "worcester"] },
+    { "id": "worcester", "name": "Worcester", "neighbors": ["metro_west"] }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "month": "2027-04",
+  "members": [
+    { "id": "m_001", "name": "Mike Sullivan", "region": "boston", "handicap": 12.4, "gender": "male", "groupPreference": "any" },
+    { "id": "m_002", "name": "Danny Reyes", "region": "boston", "handicap": 8.1, "gender": "male", "groupPreference": "any" },
+    { "id": "m_003", "name": "Chris O'Neil", "region": "boston", "handicap": 18.7, "gender": "male", "groupPreference": "any" },
+    { "id": "m_004", "name": "Priya Shah", "region": "boston", "handicap": 22.0, "gender": "female", "groupPreference": "women_only" },
+    { "id": "m_005", "name": "Tom Brennan", "region": "boston", "handicap": 5.3, "gender": "male", "groupPreference": "any" },
+    { "id": "m_006", "name": "Kevin Tran", "region": "north_shore", "handicap": 14.2, "gender": "male", "groupPreference": "any" },
+    { "id": "m_007", "name": "Sarah Kelleher", "region": "north_shore", "handicap": 16.5, "gender": "female", "groupPreference": "women_only" },
+    { "id": "m_008", "name": "Matt Doherty", "region": "north_shore", "handicap": 9.8, "gender": "male", "groupPreference": "any" },
+    { "id": "m_009", "name": "Jake Lombardi", "region": "north_shore", "handicap": null, "gender": "male", "groupPreference": "any" },
+    { "id": "m_010", "name": "Ryan Murphy", "region": "north_shore", "handicap": 20.3, "gender": "male", "groupPreference": "any" },
+    { "id": "m_011", "name": "Nicole Fitzgerald", "region": "south_shore", "handicap": 11.9, "gender": "female", "groupPreference": "any" },
+    { "id": "m_012", "name": "Pat Coughlin", "region": "south_shore", "handicap": 15.0, "gender": "male", "groupPreference": "any" },
+    { "id": "m_013", "name": "Steve Medeiros", "region": "south_shore", "handicap": 7.2, "gender": "male", "groupPreference": "any" },
+    { "id": "m_014", "name": "Alex Kim", "region": "south_shore", "handicap": 13.6, "gender": "male", "groupPreference": "any" },
+    { "id": "m_015", "name": "Megan Donovan", "region": "south_shore", "handicap": 24.1, "gender": "female", "groupPreference": "women_only" },
+    { "id": "m_016", "name": "Brian Costa", "region": "metro_west", "handicap": 10.4, "gender": "male", "groupPreference": "any" },
+    { "id": "m_017", "name": "Jess Moreno", "region": "metro_west", "handicap": 19.2, "gender": "female", "groupPreference": "any" },
+    { "id": "m_018", "name": "Luke Ferreira", "region": "metro_west", "handicap": 3.9, "gender": "male", "groupPreference": "any" },
+    { "id": "m_019", "name": "Sam Okafor", "region": "metro_west", "handicap": 17.8, "gender": "male", "groupPreference": "any" },
+    { "id": "m_020", "name": "Joe Ricci", "region": "metro_west", "handicap": 21.5, "gender": "male", "groupPreference": "any" },
+    { "id": "m_021", "name": "Dave Pelletier", "region": "worcester", "handicap": 6.6, "gender": "male", "groupPreference": "any" },
+    { "id": "m_022", "name": "Lauren Brody", "region": "boston", "handicap": 14.8, "gender": "female", "groupPreference": "women_only" }
+  ]
+}
