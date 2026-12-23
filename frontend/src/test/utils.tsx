@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { vi } from 'vitest'
 import type { PairingRun } from '@/api/types'
@@ -48,3 +49,32 @@ export function makeRun(overrides: Partial<PairingRun> = {}): PairingRun {
     ...overrides,
   }
 }
+
+type Route = Response | Error | (() => Response | Error | Promise<Response>)
+
+/**
+ * Replaces fetch with a mock that answers by "METHOD /path" (method defaults to GET).
+ * Unknown routes fail the test loudly. Returns the mock to inspect calls.
+ */
+export function mockApi(routes: Record<string, Route>) {
+  const fn = vi.fn<typeof fetch>(async (input, init) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.pathname : input.url
+    const key = `${init?.method ?? 'GET'} ${url}`
+    const route = routes[key] ?? routes[url]
+    if (!route) throw new Error(`Unexpected request in test: ${key}`)
+    const result = typeof route === 'function' ? await route() : route
+    if (result instanceof Error) throw result
+    return result.clone()
+  })
+  vi.stubGlobal('fetch', fn)
+  return fn
+}
+
+export function renderWithClient(ui: ReactNode, client = createTestQueryClient()) {
+  return { client, ...render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>) }
+}
+
+export const regionsFixture = [
+  { id: 'boston', name: 'Boston', neighbors: ['metro_west', 'north_shore', 'south_shore'] },
+  { id: 'north_shore', name: 'North Shore', neighbors: ['boston'] },
+]

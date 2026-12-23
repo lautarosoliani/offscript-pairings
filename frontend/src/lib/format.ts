@@ -1,0 +1,32 @@
+import type { RunMember } from '@/api/types'
+
+/** Missing handicaps (README, case 4) show as an em dash, never as 0. */
+export function formatHandicap(handicap: number | null): string {
+  return handicap === null ? '—' : handicap.toFixed(1)
+}
+
+export interface HandicapSummary {
+  /** Average of the known handicaps, or null when none are known. */
+  average: number | null
+  known: number
+  total: number
+}
+
+/** Averages only the handicaps we know; unknown ones are left out, not counted as 0. */
+export function summarizeHandicaps(members: Pick<RunMember, 'handicap'>[]): HandicapSummary {
+  const known = members.flatMap((m) => (m.handicap === null ? [] : [m.handicap]))
+  const average = known.length === 0 ? null : known.reduce((a, b) => a + b, 0) / known.length
+  return { average, known: known.length, total: members.length }
+}
+
+export type RegionNames = ReadonlyMap<string, string>
+
+/** Falls back to the id while region names are loading or for an unknown region. */
+export function regionName(names: RegionNames, id: string): string {
+  return names.get(id) ?? id
+}
+
+/** "1 player", "6 players" */
+export function plural(count: number, noun: string): string {
+  return `${count} ${noun}${count === 1 ? '' : 's'}`
+}
