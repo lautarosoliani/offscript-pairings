@@ -4,7 +4,37 @@ Generates and displays this month's foursomes for Offscript Golf Club from the d
 
 ## How to run
 
-_To be filled in once the backend and frontend exist._
+Needs Node 22+ and Docker.
+
+```sh
+npm install
+npm run db:up         # Postgres 16 in Docker, on localhost:5433 (dev and test databases)
+npm run seed          # applies migrations, checks fixtures/, loads them
+npm run dev:backend   # API on http://localhost:3000
+npm test              # all tests (needs the database running)
+```
+
+Then generate and read this month's groups:
+
+```sh
+curl -X POST localhost:3000/api/pairings/2027-04
+curl localhost:3000/api/pairings/2027-04
+```
+
+Settings are read from the environment, with defaults that match `docker-compose.yml` (see `.env.example`).
+
+### API
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/api/health` | Liveness check |
+| GET | `/api/regions` | Regions with their neighbors |
+| GET | `/api/members` | Members (soft-deleted ones left out) |
+| POST | `/api/pairings/:month` | Generates the month's groups, soft-deletes the previous run, returns the new one (201) |
+| GET | `/api/pairings/:month` | The month's live run, or 404 |
+| GET | `/api/pairings/:month/history` | Every run for the month, newest first, including soft-deleted ones |
+
+Errors are JSON: `{ "error": { "code", "message" } }`. The codes are `invalid_month` (400), `not_found` (404) and `internal` (500, without internal details).
 
 ## Approach
 
@@ -75,7 +105,12 @@ With these decisions, the April 2027 data meets every rule with no warnings:
 
 ## Tradeoffs
 
-_To be filled in._
+- **A greedy algorithm, not an optimal one.** It places the hardest member first and scores each choice locally. It's fast, deterministic and easy to explain. It doesn't promise the best grouping for every input; a search such as backtracking or ILP could. A randomized test over 300 inputs checks that it always meets the guarantees: everyone placed, women-only never broken, every other break warned.
+- **No per-month sign-ups.** The brief's `members.json` is this month's sign-up list, so generation uses every live member. Supporting several months properly would need a `signups (member_id, month)` table.
+- **Plain SQL, no ORM.** The schema is small, so plain migrations and queries are easier to read and walk through than an ORM layer.
+- **Regenerating replaces the live run.** The old run is soft-deleted, not edited. Concurrent requests for the same month are serialized with a Postgres advisory lock, so exactly one run stays live.
+- **Saved runs are records.** A run still shows members who were soft-deleted after it was generated, because it reflects what was sent at the time.
+- **Tests need Docker.** The API and database tests run against a real Postgres test database rather than mocks, which catches SQL mistakes. They refuse to run against any database whose name doesn't contain `_test`.
 
 ## What the AI got wrong
 

@@ -23,7 +23,7 @@ describe("database", () => {
 
 describe("migrate", () => {
   it("applies all migrations on an empty database", async () => {
-    expect(await migrate(pool)).toEqual(["001_initial_schema.sql"]);
+    expect(await migrate(pool)).toEqual(["001_initial_schema.sql", "002_warning_group_position.sql"]);
 
     const { rows } = await pool.query<{ table_name: string }>(
       `SELECT table_name FROM information_schema.tables
