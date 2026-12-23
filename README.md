@@ -22,6 +22,43 @@ A group has an **anchor region**. Every member of the group must be in the ancho
 | 4 | Jake has `handicap: null` | Keep it as `null`, show "—" in the UI, and leave it out of anything that uses handicaps. | Handicap isn't a pairing rule, so making up a value would show data that isn't real. |
 | 5 | Rules can conflict (a future month might have no valid grouping) | Always place everyone. When stuck, relax rules in a fixed order: exact group size first, then region. The women-only rule is never relaxed. Each relaxation comes back as a warning that the UI displays. | Rule 4 ("everyone gets placed") comes first, and the organizer can see exactly what was compromised. |
 
+### The pairing algorithm
+
+Lives in `backend/src/pairing/generate.ts`. It's a pure function, and the same input in any order gives the same groups.
+
+1. **Group sizes:** as many foursomes as possible, the rest threesomes. The split is worked out again after each group, from the people left.
+2. **Women-only members are grouped in their own pool.** If the pool can't split into 3s and 4s (1, 2 or 5 people), the nearest women who chose `any` are brought in. They must be at most two hops away, so they can share an anchor.
+3. **Hardest to place first:** the person with the fewest people nearby is placed first, so isolated members aren't left until last.
+4. **Each group is built around that person.** Every anchor (their region or a neighbor) and every planned size is tried, and the best is picked by:
+   - not leaving a region with an awkward remainder (1, 2 or 5);
+   - fewest regions mixed;
+   - largest size.
+
+### When the rules can't all be met (case 5)
+
+Rules are relaxed in this order, and the women-only rule is never relaxed:
+
+1. **Group size:** a pair, still inside one area.
+2. **Region:** someone with nobody in their area is added to an existing group. In order of preference:
+   - a group in their area with room;
+   - a group in their area, even if it becomes 5;
+   - the nearest group with room;
+   - the nearest group.
+
+   A women-only member with no women nearby stays in a group of one rather than being grouped with men.
+
+Warnings are worked out from the final groups, not tracked along the way, so they always match what happened:
+
+| Code | Meaning |
+|---|---|
+| `small_group` | A group of 2 |
+| `large_group` | A group of 5 or more |
+| `outside_region` | A member outside their group's area |
+| `no_match` | A member alone |
+| `preference_ignored` | A women-only preference that can't apply |
+
+**Assumption:** a member who asks for women-only but isn't listed as female is grouped with everyone, with a `preference_ignored` warning. Putting them in a women-only group would break the rule for the women in it. This doesn't happen in the April data.
+
 ### Regenerating a month
 
 Pairing runs are never hard-deleted. Generating a month that already has a run soft-deletes the previous run (it gets a `deleted_at` timestamp) and saves a new one. The API serves the latest run that isn't deleted, and older runs stay in the database as history. Every table follows the same soft-delete rule.
@@ -42,7 +79,11 @@ _To be filled in._
 
 ## What the AI got wrong
 
-_To be filled in._
+- **Three wrong tests for conflict cases (iteration 4).** The algorithm was right in each case; the tests were caught and fixed.
+  - One assumed a member two regions away couldn't be grouped. Under our definition of "near" they can, through an anchor between them.
+  - One assumed a member was isolated when the normal path could already place them.
+  - One expected groups in a fixed order.
+- **A scripted edit broke a test file.** It removed a test but left part of it behind, and the typecheck caught it.
 
 ## Unfinished
 

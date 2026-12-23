@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Member, Region } from "../src/domain/types.js";
 import { generatePairings } from "../src/pairing/generate.js";
-import { PairingConflictError, type PairingResult } from "../src/pairing/types.js";
+import type { PairingResult } from "../src/pairing/types.js";
 import { loadFixtures } from "../src/seed/fixtures.js";
 import { expectRulesHold, makeMember, makeRegions } from "./pairing-helpers.js";
 
@@ -94,11 +94,5 @@ describe("generatePairings on synthetic data", () => {
     const members = [...Array.from({ length: 3 }, () => makeMember("a")), ...Array.from({ length: 3 }, () => makeMember("c"))];
     const result = generatePairings(members, regions);
     expectRulesHold(result, members, regions);
-  });
-
-  it("throws a PairingConflictError when no valid group exists (iteration 4 relaxes rules instead)", () => {
-    const regions = makeRegions({ a: [], b: [] });
-    const members = [makeMember("a"), makeMember("a"), makeMember("b"), makeMember("b")];
-    expect(() => generatePairings(members, regions)).toThrow(PairingConflictError);
   });
 });

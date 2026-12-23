@@ -22,4 +22,25 @@ export class RegionGraph {
     for (const id of regionIds) if (!zone.has(id)) return false;
     return true;
   }
+
+  /** Number of hops between two regions; Infinity when they aren't connected. */
+  distance(from: string, to: string): number {
+    if (from === to) return 0;
+    const seen = new Set([from]);
+    let frontier = [from];
+    for (let hops = 1; frontier.length > 0; hops++) {
+      const next: string[] = [];
+      for (const region of frontier) {
+        for (const n of this.neighborsOf(region)) {
+          if (n === to) return hops;
+          if (!seen.has(n)) {
+            seen.add(n);
+            next.push(n);
+          }
+        }
+      }
+      frontier = next;
+    }
+    return Infinity;
+  }
 }

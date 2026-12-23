@@ -40,3 +40,35 @@ export function expectRulesHold(result: PairingResult, members: Member[], region
     }
   }
 }
+
+/**
+ * The guarantees that hold for any input, independent of the algorithm's own warning code:
+ * everyone is placed once, women-only is never broken, and every size or region break is warned.
+ */
+export function expectInvariants(result: PairingResult, members: Member[], regions: Region[]): void {
+  const graph = new RegionGraph(regions);
+  const byId = new Map(members.map((m) => [m.id, m]));
+
+  const placed = result.groups.flatMap((g) => g.memberIds);
+  expect([...placed].sort()).toEqual(members.map((m) => m.id).sort());
+
+  result.groups.forEach((group, groupIndex) => {
+    const groupMembers = group.memberIds.map((id) => byId.get(id)!);
+    const warned = (code: string, memberId?: string) =>
+      result.warnings.some(
+        (w) => w.code === code && w.groupIndex === groupIndex && (memberId === undefined || w.memberId === memberId),
+      );
+
+    const hasWomenOnlyMember = groupMembers.some((m) => m.groupPreference === "women_only" && m.gender === "female");
+    if (hasWomenOnlyMember) expect(group.womenOnly).toBe(true);
+    if (group.womenOnly) expect(groupMembers.every((m) => m.gender === "female")).toBe(true);
+
+    const size = groupMembers.length;
+    if (size === 1) expect(warned("no_match")).toBe(true);
+    if (size === 2) expect(warned("small_group")).toBe(true);
+    if (size > 4) expect(warned("large_group")).toBe(true);
+    for (const m of groupMembers) {
+      if (!graph.fitsAnchor(group.anchorRegion, [m.region])) expect(warned("outside_region", m.id)).toBe(true);
+    }
+  });
+}
