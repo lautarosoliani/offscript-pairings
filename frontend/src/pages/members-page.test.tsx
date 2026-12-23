@@ -31,6 +31,11 @@ function renderPage(overrides: Parameters<typeof mockApi>[0] = {}) {
   renderWithClient(<MembersPage month="2027-04" />)
 }
 
+async function choose(user: ReturnType<typeof userEvent.setup>, label: string, option: string) {
+  await user.click(screen.getByRole('combobox', { name: label }))
+  await user.click(await screen.findByRole('option', { name: option }))
+}
+
 const bodyRows = () => within(screen.getAllByRole('rowgroup')[1]!).getAllByRole('row')
 const rowNames = () => bodyRows().map((r) => within(r).getAllByRole('cell')[0]!.textContent)
 
@@ -66,16 +71,16 @@ describe('MembersPage', () => {
     const user = userEvent.setup()
     await screen.findByText('Showing 4 of 4 members')
 
-    await user.selectOptions(screen.getByLabelText('Region'), 'Boston')
+    await choose(user, 'Region', 'Boston')
     expect(rowNames()).toEqual(['Mike Sullivan', 'Priya Shah'])
 
-    await user.selectOptions(screen.getByLabelText('Group preference'), 'Women only')
+    await choose(user, 'Group preference', 'Women only')
     expect(rowNames()).toEqual(['Priya Shah'])
     expect(screen.getByText('Showing 1 of 4 members')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Clear filters' }))
     expect(rowNames()).toHaveLength(4)
-    expect(screen.getByLabelText('Region')).toHaveValue('all')
+    expect(screen.getByRole('combobox', { name: 'Region' })).toHaveTextContent('All regions')
     expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument()
   })
 
@@ -86,7 +91,7 @@ describe('MembersPage', () => {
     const user = userEvent.setup()
     await screen.findByText('Showing 4 of 4 members')
 
-    await user.selectOptions(screen.getByLabelText('Region'), 'Worcester')
+    await choose(user, 'Region', 'Worcester')
     expect(screen.getByText('No members match these filters')).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
   })

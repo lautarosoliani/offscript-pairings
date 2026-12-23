@@ -132,4 +132,14 @@
     /* Reserve the scrollbar's space so switching between short and long pages doesn't shift the layout. */
     scrollbar-gutter: stable;
     }
+  /*
+   * Radix dropdowns lock scrolling by hiding <body>'s overflow and adding a margin for the scrollbar.
+   * That hides the scrollbar and shifts the page. Keep the scrollbar instead: Radix still blocks
+   * wheel and touch scrolling outside the open dropdown, so the page can't scroll from under it.
+   */
+  html body[data-scroll-locked] {
+    overflow: visible !important;
+    margin-right: 0 !important;
+    padding-right: 0 !important;
+  }
 }
