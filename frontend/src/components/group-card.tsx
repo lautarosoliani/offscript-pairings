@@ -3,7 +3,7 @@ import type { RunGroup, RunWarning } from '@/api/types'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { formatHandicap, plural, regionName, summarizeHandicaps, type RegionNames } from '@/lib/format'
+import { formatHandicap, groupAreaLabel, plural, regionName, summarizeHandicaps, type RegionNames } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { warningLabel, warningsForGroup, warningsForMember } from '@/lib/warnings'
 
@@ -28,9 +28,9 @@ export function GroupCard({ group, regionNames, warnings = [] }: GroupCardProps)
     >
       <CardHeader>
         <CardTitle id={titleId}>Group {group.position}</CardTitle>
-        <CardDescription className="flex items-center gap-1">
-          <MapPin className="size-3.5" aria-hidden />
-          {group.anchorRegion.name} area
+        <CardDescription className="flex items-center gap-1" title={`Grouped around ${group.anchorRegion.name}`}>
+          <MapPin className="size-3.5 shrink-0" aria-hidden />
+          {groupAreaLabel(group.members, regionNames)}
         </CardDescription>
         <CardAction className="flex items-center gap-1.5">
           {groupWarnings.length > 0 && <WarningBadge warnings={groupWarnings} />}

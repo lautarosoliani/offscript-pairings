@@ -74,4 +74,15 @@ describe('GroupCard', () => {
     render(<GroupCard group={g} regionNames={regionNames} />)
     expect(screen.getByText('cape_cod')).toBeInTheDocument()
   })
+
+  it('names every region in a mixed group, keeping the anchor as a hint', () => {
+    const names = new Map([...regionNames, ['metro_west', 'Metro West'], ['worcester', 'Worcester']])
+    const g = group({
+      anchorRegion: { id: 'worcester', name: 'Worcester' },
+      members: [member('m_016', 'Brian Costa', 10.4, 'metro_west'), member('m_021', 'Dave Pelletier', 6.6, 'worcester'), member('m_017', 'Jess Moreno', 19.2, 'metro_west')],
+    })
+    render(<GroupCard group={g} regionNames={names} />)
+    const area = screen.getByText('Metro West & Worcester')
+    expect(area).toHaveAttribute('title', 'Grouped around Worcester')
+  })
 })

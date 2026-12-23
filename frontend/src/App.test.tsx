@@ -55,7 +55,7 @@ describe('App', () => {
     expect(fetch).toHaveBeenCalledWith('/api/pairings/2027-03', expect.anything())
   })
 
-  it('switches to the members tab, hiding the month picker there', async () => {
+  it('switches tabs, keeps the month picker on both, and keeps the tab in the URL', async () => {
     mockApi({
       '/api/regions': jsonResponse({ regions: regionsFixture }),
       '/api/pairings/2027-04': jsonResponse(makeRun()),
@@ -66,10 +66,27 @@ describe('App', () => {
 
     await user.click(screen.getByRole('tab', { name: 'Members' }))
     expect(await screen.findByText('Showing 0 of 0 members')).toBeInTheDocument()
-    expect(screen.queryByRole('group', { name: 'Month' })).not.toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Month' })).toBeInTheDocument()
+    expect(new URLSearchParams(window.location.search).get('tab')).toBe('members')
 
     await user.click(screen.getByRole('tab', { name: 'Foursomes' }))
-    expect(screen.getByRole('group', { name: 'Month' })).toBeInTheDocument()
     expect(await screen.findByRole('region', { name: 'Group 1' })).toBeInTheDocument()
+    expect(new URLSearchParams(window.location.search).get('tab')).toBe('foursomes')
+  })
+
+  it('opens on the tab in the URL, and ignores an unknown one', () => {
+    mockApi({
+      '/api/regions': jsonResponse({ regions: regionsFixture }),
+      '/api/pairings/2027-04': jsonResponse(makeRun()),
+      '/api/members': jsonResponse({ members: [] }),
+    })
+    window.history.replaceState(null, '', '/?tab=members')
+    const { unmount } = renderWithClient(<App />)
+    expect(screen.getByRole('tab', { name: 'Members' })).toHaveAttribute('aria-selected', 'true')
+    unmount()
+
+    window.history.replaceState(null, '', '/?tab=settings')
+    renderWithClient(<App />)
+    expect(screen.getByRole('tab', { name: 'Foursomes' })).toHaveAttribute('aria-selected', 'true')
   })
 })

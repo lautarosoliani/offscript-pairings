@@ -1,8 +1,8 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import type { Member } from '@/api/types'
-import { jsonResponse, mockApi, renderWithClient } from '@/test/utils'
+import { jsonResponse, makeRun, mockApi, renderWithClient } from '@/test/utils'
 import { MembersPage } from './members-page'
 
 const regions = [
@@ -16,13 +16,19 @@ const members: Member[] = [
   { id: 'm_007', name: 'Sarah Kelleher', region: 'north_shore', handicap: 16.5, gender: 'female', groupPreference: 'women_only' },
 ]
 
+// April's run: Priya and Sarah in group 1; Jake and Mike aren't in it, as if generated before they joined.
+const aprilRun = makeRun({
+  groups: [{ position: 1, anchorRegion: { id: 'boston', name: 'Boston' }, womenOnly: true, members: [members[0]!, members[3]!] }],
+})
+
 function renderPage(overrides: Parameters<typeof mockApi>[0] = {}) {
   mockApi({
     '/api/regions': jsonResponse({ regions }),
     '/api/members': jsonResponse({ members }),
+    '/api/pairings/2027-04': jsonResponse(aprilRun),
     ...overrides,
   })
-  renderWithClient(<MembersPage />)
+  renderWithClient(<MembersPage month="2027-04" />)
 }
 
 const bodyRows = () => within(screen.getAllByRole('rowgroup')[1]!).getAllByRole('row')
@@ -40,9 +46,19 @@ describe('MembersPage', () => {
     expect(rowNames()).toEqual(['Jake Lombardi', 'Mike Sullivan', 'Priya Shah', 'Sarah Kelleher'])
 
     const jake = within(bodyRows()[0]!).getAllByRole('cell').map((c) => c.textContent)
-    expect(jake).toEqual(['Jake Lombardi', 'North Shore', '—', 'Male', 'Any'])
-    const priya = within(bodyRows()[2]!).getAllByRole('cell').map((c) => c.textContent)
-    expect(priya).toEqual(['Priya Shah', 'Boston', '22.0', 'Female', 'Women only'])
+    expect(jake).toEqual(['Jake Lombardi', 'North Shore', '—', 'Male', 'Any', '—'])
+    await waitFor(() =>
+      expect(within(bodyRows()[2]!).getAllByRole('cell').map((c) => c.textContent)).toEqual([
+        'Priya Shah', 'Boston', '22.0', 'Female', 'Women only', 'Group 1',
+      ]),
+    )
+  })
+
+  it("shows each member's group for the month, or — when the month isn't generated", async () => {
+    renderPage({ '/api/pairings/2027-04': jsonResponse({ error: { code: 'not_found', message: 'none' } }, 404) })
+    expect(await screen.findByRole('columnheader', { name: 'Group in April 2027' })).toBeInTheDocument()
+    const groupCells = bodyRows().map((r) => within(r).getAllByRole('cell').at(-1)!.textContent)
+    expect(groupCells).toEqual(['—', '—', '—', '—'])
   })
 
   it('filters by region and preference, and clears the filters', async () => {

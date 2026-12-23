@@ -129,5 +129,7 @@
     }
   html {
     @apply font-sans;
+    /* Reserve the scrollbar's space so switching between short and long pages doesn't shift the layout. */
+    scrollbar-gutter: stable;
     }
 }

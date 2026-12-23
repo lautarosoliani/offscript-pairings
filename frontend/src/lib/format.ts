@@ -30,3 +30,20 @@ export function regionName(names: RegionNames, id: string): string {
 export function plural(count: number, noun: string): string {
   return `${count} ${noun}${count === 1 ? '' : 's'}`
 }
+
+/**
+ * Where a group's members live, most common region first: "Boston area" when they share one,
+ * otherwise "Metro West & Worcester" or "Boston, North Shore & South Shore".
+ */
+export function groupAreaLabel(members: Pick<RunMember, 'region'>[], names: RegionNames): string {
+  const counts = new Map<string, number>()
+  for (const m of members) counts.set(m.region, (counts.get(m.region) ?? 0) + 1)
+  const regions = [...counts]
+    .map(([id, n]) => ({ name: regionName(names, id), n }))
+    .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name))
+    .map((r) => r.name)
+
+  if (regions.length === 0) return ''
+  if (regions.length === 1) return `${regions[0]} area`
+  return `${regions.slice(0, -1).join(', ')} & ${regions.at(-1)}`
+}

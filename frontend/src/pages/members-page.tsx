@@ -1,6 +1,6 @@
 import { AlertCircle, SearchX } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { useMembers, useRegions } from '@/api/hooks'
+import { useMembers, usePairings, useRegions } from '@/api/hooks'
 import { FilterSelect } from '@/components/filter-select'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -16,6 +16,7 @@ import {
   type MemberFilters,
   type PreferenceFilter,
 } from '@/lib/members'
+import { formatMonth } from '@/lib/month'
 
 const PREFERENCE_OPTIONS: { value: PreferenceFilter; label: string }[] = [
   { value: 'all', label: 'All preferences' },
@@ -23,9 +24,20 @@ const PREFERENCE_OPTIONS: { value: PreferenceFilter; label: string }[] = [
   { value: 'women_only', label: 'Women only' },
 ]
 
-export function MembersPage() {
+interface MembersPageProps {
+  /** Used to show which group each member is in that month. */
+  month: string
+}
+
+export function MembersPage({ month }: MembersPageProps) {
   const members = useMembers()
   const regions = useRegions()
+  const pairings = usePairings(month)
+  // member id → group position, for the selected month's live run (empty if not generated).
+  const groupOf = useMemo(
+    () => new Map((pairings.data?.groups ?? []).flatMap((g) => g.members.map((m) => [m.id, g.position] as const))),
+    [pairings.data],
+  )
   const [filters, setFilters] = useState<MemberFilters>(ALL_MEMBERS)
 
   const regionNames = useMemo(() => new Map((regions.data ?? []).map((r) => [r.id, r.name])), [regions.data])
@@ -107,6 +119,7 @@ export function MembersPage() {
                 <TableHead className="text-right">Handicap</TableHead>
                 <TableHead>Gender</TableHead>
                 <TableHead>Group preference</TableHead>
+                <TableHead>Group in {formatMonth(month)}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -122,6 +135,9 @@ export function MembersPage() {
                     ) : (
                       <span className="text-muted-foreground">{preferenceLabel(m.groupPreference)}</span>
                     )}
+                  </TableCell>
+                  <TableCell className="tabular-nums">
+                    {groupOf.has(m.id) ? `Group ${groupOf.get(m.id)}` : <span className="text-muted-foreground">—</span>}
                   </TableCell>
                 </TableRow>
               ))}
